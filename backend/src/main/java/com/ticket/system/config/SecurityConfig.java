@@ -57,8 +57,9 @@ public class SecurityConfig {
 
                         // CORS preflight
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-
                         // Public authentication endpoints
+
+
                         .requestMatchers(
                                 HttpMethod.POST,
                                 "/api/v1/auth/register",

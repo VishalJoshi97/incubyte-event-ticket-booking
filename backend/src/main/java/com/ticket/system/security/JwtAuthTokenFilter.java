@@ -91,6 +91,7 @@ public class JwtAuthTokenFilter extends OncePerRequestFilter {
         String path = request.getServletPath();
 
         return path.equals("/api/v1/auth/login")
-                || path.equals("/api/v1/auth/register");
+                || path.equals("/api/v1/auth/register")
+                || path.startsWith("/h2-console");
     }
 }
