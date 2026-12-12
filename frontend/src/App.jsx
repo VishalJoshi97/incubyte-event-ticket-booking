@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { request } from './api/api';
 import { categories } from './constants/eventConstants';
 import { isPast } from './utils/eventUtils';
@@ -58,6 +58,7 @@ export default function App() {
     const [events, setEvents] = useState([]);
     const [favoriteEvents, setFavoriteEvents] = useState([]);
     const [bookings, setBookings] = useState([]);
+    const [bookingEvents, setBookingEvents] = useState([]);
     const [page, setPage] = useState('discover');
     const [category, setCategory] = useState('ALL');
     const [query, setQuery] = useState('');
@@ -72,6 +73,7 @@ export default function App() {
     const [toDate, setToDate] = useState('');
     const [favoriteIds, setFavoriteIds] = useState(() => readStoredFavorites(user));
     const [favoritesOnly, setFavoritesOnly] = useState(false);
+    const bookingInFlight = useRef(false);
 
     const loadEvents = useCallback(async () => {
         if (!token) {
@@ -90,7 +92,11 @@ export default function App() {
         if (!token) return;
         try {
             const data = await request('/bookings/me', { token });
-            setBookings(Array.isArray(data) ? data : []);
+            const loadedBookings = Array.isArray(data) ? data : [];
+            setBookings(loadedBookings);
+            const eventIds = [...new Set(loadedBookings.map(booking => booking.eventId).filter(Boolean))];
+            const loadedEvents = await Promise.all(eventIds.map(id => request(`/events/${id}`, { token }).catch(() => null)));
+            setBookingEvents(loadedEvents.filter(Boolean));
         } catch (requestError) {
             setError(requestError.message);
         }
@@ -176,7 +182,7 @@ export default function App() {
             localStorage.setItem('gather-token', result.token);
             localStorage.setItem('gather-user', JSON.stringify(result));
             setModal(null);
-            setNotice(mode === 'register' ? 'Your account is ready. Welcome to Gather!' : `Welcome back, ${result.username}.`);
+            setNotice(mode === 'register' ? 'Your account is ready. Welcome to VYBE!' : `Welcome back, ${result.username}.`);
         } catch (requestError) {
             setError(requestError.message);
         } finally {
@@ -193,26 +199,32 @@ export default function App() {
         setFavoriteEvents([]);
         setFavoritesOnly(false);
         setBookings([]);
+        setBookingEvents([]);
         setPage('discover');
         setNotice('You have signed out.');
     }
 
     async function book(event, tickets) {
-        if (!token) {
+        if (!token || bookingInFlight.current) {
+            if (!token) {
             setModal({ type: 'auth', mode: 'login' });
+            }
             return;
         }
+        bookingInFlight.current = true;
         setBusy(true);
         try {
             await request(`/events/${event.id}/book`, {
                 method: 'POST', token, body: JSON.stringify({ tickets }),
             });
-            setModal(null);
-            setNotice(`${tickets} ${tickets === 1 ? 'ticket' : 'tickets'} secured. See you there!`);
+            setModal(current => current?.type === 'book'
+                ? { ...current, success: true, bookedTickets: tickets }
+                : current);
             await loadEvents();
         } catch (requestError) {
             setError(requestError.message);
         } finally {
+            bookingInFlight.current = false;
             setBusy(false);
         }
     }
@@ -223,14 +235,20 @@ export default function App() {
             await request(`/bookings/${booking.id}/cancel`, { method: 'POST', token });
             setNotice('Booking cancelled and seats returned.');
             await Promise.all([loadBookings(), loadEvents()]);
+            return true;
         } catch (requestError) {
             setError(requestError.message);
+            return false;
         } finally {
             setBusy(false);
         }
     }
 
     async function adminAction(path, method, body, successMessage) {
+        if (!token || user?.role !== 'ROLE_ADMIN') {
+            setError('Administrator access is required for this action.');
+            return;
+        }
         setBusy(true);
         try {
             await request(path, { method, token, body: body ? JSON.stringify(body) : undefined });
@@ -245,10 +263,14 @@ export default function App() {
     }
 
     function handleEventAdminAction(action, event) {
+        if (user?.role !== 'ROLE_ADMIN') {
+            setError('Administrator access is required for this action.');
+            return;
+        }
         if (action === 'edit') setModal({ type: 'event', event });
         if (action === 'seats') setModal({ type: 'seats', event });
         if (action === 'delete') {
-            adminAction(`/events/${event.id}`, 'DELETE', null, 'Event deleted.');
+            setModal({ type: 'delete-event', event });
         }
     }
 
@@ -315,7 +337,7 @@ export default function App() {
                 />
             </> : <BookingsPage
                 bookings={bookings}
-                events={events}
+                events={[...events, ...bookingEvents.filter(saved => !events.some(event => String(event.id) === String(saved.id)))]}
                 onCancel={cancelBooking}
                 busy={busy}
                 onDiscover={() => setPage('discover')}
@@ -324,7 +346,7 @@ export default function App() {
             <Footer onHome={() => setPage('discover')} />
             <Toast notice={notice} error={error} onDismiss={() => { setNotice(''); setError(''); }} />
 
-            {modal && <Modal onClose={() => setModal(null)}>
+            {modal && <Modal onClose={() => { if (!busy) setModal(null); }}>
                 <div className="modal-content">
                     {modal.type === 'auth' && <AuthForm
                         mode={modal.mode}
@@ -336,6 +358,8 @@ export default function App() {
                         event={modal.event}
                         onSubmit={tickets => book(modal.event, tickets)}
                         busy={busy}
+                        success={modal.success}
+                        bookedTickets={modal.bookedTickets}
                         onClose={() => setModal(null)}
                     />}
                     {modal.type === 'event' && <EventForm
@@ -353,6 +377,15 @@ export default function App() {
                         onSubmit={seats => adminAction(`/events/${modal.event.id}/add-seats`, 'POST', { seats }, 'More seats added.')}
                         busy={busy}
                     />}
+                    {modal.type === 'delete-event' && <div className="delete-event-confirm">
+                        <div className="modal-eyebrow"><span className="eyebrow-dot danger-dot"/> ADMIN STUDIO · REMOVE EVENT</div>
+                        <h2>Remove this<br/><em>event?</em></h2>
+                        <p className="modal-subtitle"><b>{modal.event.name}</b> will be removed from event discovery. This action cannot be undone.</p>
+                        <div className="delete-event-actions">
+                            <button type="button" className="keep-booking" disabled={busy} onClick={() => setModal(null)}>Keep event</button>
+                            <button type="button" className="confirm-cancel" disabled={busy} onClick={() => adminAction(`/events/${modal.event.id}`, 'DELETE', null, 'Event deleted.')}>{busy ? 'Deleting event…' : 'Delete event'}</button>
+                        </div>
+                    </div>}
                 </div>
             </Modal>}
         </div>
