@@ -54,6 +54,12 @@ public class EventController {
                 .toList();
     }
 
+    // Get one event, including past events saved by a user.
+    @GetMapping("/{id}")
+    public EventResponse getById(@PathVariable Long id) {
+        return EventResponse.from(eventService.findById(id));
+    }
+
     // Search events
     @GetMapping("/search")
     public List<EventResponse> search(

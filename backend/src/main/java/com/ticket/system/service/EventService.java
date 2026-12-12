@@ -61,6 +61,15 @@ public class EventService {
         );
     }
 
+    // Get an event by ID, including events that have already started.
+    @Transactional(readOnly = true)
+    public Event findById(Long id) {
+        return events.findById(id)
+                .orElseThrow(() -> new InvalidOperationException(
+                        "Event not found with id: " + id
+                ));
+    }
+
     // Search events using filters
     @Transactional(readOnly = true)
     public List<Event> search(
