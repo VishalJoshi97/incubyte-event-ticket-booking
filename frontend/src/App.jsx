@@ -1,0 +1,360 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { request } from './api/api';
+import { categories } from './constants/eventConstants';
+import { isPast } from './utils/eventUtils';
+
+import Header from './components/layout/Header';
+import Footer from './components/layout/Footer';
+import Modal from './components/layout/Modal';
+import Toast from './components/layout/Toast';
+import Hero from './components/events/Hero';
+import EventsSection from './components/events/EventsSection';
+import BookingsPage from './components/bookings/BookingsPage';
+import AuthForm from './components/forms/AuthForm';
+import BookingForm from './components/forms/BookingForm';
+import EventForm from './components/forms/EventForm';
+import SeatsForm from './components/forms/SeatsForm';
+
+function readStoredUser() {
+    try {
+        return JSON.parse(localStorage.getItem('gather-user'));
+    } catch {
+        return null;
+    }
+}
+
+function favoritesStorageKey(user) {
+    const identity = user?.id != null
+        ? `user-${user.id}`
+        : user?.email
+            ? `email-${user.email.trim().toLowerCase()}`
+            : 'guest';
+    return `gather-favorites:${identity}`;
+}
+
+function readStoredFavorites(user) {
+    try {
+        const key = favoritesStorageKey(user);
+        let stored = localStorage.getItem(key);
+
+        // Move favorites saved by earlier versions into the current account's scope.
+        const legacy = localStorage.getItem('gather-favorites');
+        if (stored === null && legacy !== null) {
+            stored = legacy;
+            localStorage.setItem(key, legacy);
+            localStorage.removeItem('gather-favorites');
+        }
+
+        const savedIds = JSON.parse(stored || '[]');
+        return Array.isArray(savedIds) ? savedIds : [];
+    } catch {
+        return [];
+    }
+}
+
+export default function App() {
+    const [user, setUser] = useState(readStoredUser);
+    const [token, setToken] = useState(() => localStorage.getItem('gather-token'));
+    const [events, setEvents] = useState([]);
+    const [favoriteEvents, setFavoriteEvents] = useState([]);
+    const [bookings, setBookings] = useState([]);
+    const [page, setPage] = useState('discover');
+    const [category, setCategory] = useState('ALL');
+    const [query, setQuery] = useState('');
+    const [filters, setFilters] = useState(false);
+    const [modal, setModal] = useState(null);
+    const [notice, setNotice] = useState('');
+    const [error, setError] = useState('');
+    const [busy, setBusy] = useState(false);
+    const [minPrice, setMinPrice] = useState('');
+    const [maxPrice, setMaxPrice] = useState('');
+    const [fromDate, setFromDate] = useState('');
+    const [toDate, setToDate] = useState('');
+    const [favoriteIds, setFavoriteIds] = useState(() => readStoredFavorites(user));
+    const [favoritesOnly, setFavoritesOnly] = useState(false);
+
+    const loadEvents = useCallback(async () => {
+        if (!token) {
+            setEvents([]);
+            return;
+        }
+        try {
+            const data = await request('/events', { token });
+            setEvents(Array.isArray(data) ? data : []);
+        } catch (requestError) {
+            setError(requestError.message);
+        }
+    }, [token]);
+
+    const loadBookings = useCallback(async () => {
+        if (!token) return;
+        try {
+            const data = await request('/bookings/me', { token });
+            setBookings(Array.isArray(data) ? data : []);
+        } catch (requestError) {
+            setError(requestError.message);
+        }
+    }, [token]);
+
+    useEffect(() => { loadEvents(); }, [loadEvents]);
+
+    const loadFavoriteEvents = useCallback(async () => {
+        if (!token || favoriteIds.length === 0) return;
+        const knownIds = new Set([...events, ...favoriteEvents].map(event => String(event.id)));
+        const missingIds = favoriteIds.filter(id => !knownIds.has(String(id)));
+        if (missingIds.length === 0) return;
+
+        const fetchedEvents = await Promise.all(missingIds.map(id =>
+            request(`/events/${id}`, { token }).catch(() => null),
+        ));
+        const foundEvents = fetchedEvents.filter(Boolean);
+        if (foundEvents.length > 0) {
+            setFavoriteEvents(current => {
+                const byId = new Map(current.map(event => [String(event.id), event]));
+                foundEvents.forEach(event => byId.set(String(event.id), event));
+                return [...byId.values()];
+            });
+        }
+    }, [token, favoriteIds, events, favoriteEvents]);
+
+    useEffect(() => { loadFavoriteEvents(); }, [loadFavoriteEvents]);
+
+    useEffect(() => {
+        if (page === 'bookings') loadBookings();
+    }, [page, loadBookings]);
+
+    useEffect(() => {
+        if (!notice && !error) return undefined;
+        const timeoutId = window.setTimeout(() => {
+            setNotice('');
+            setError('');
+        }, 4200);
+        return () => window.clearTimeout(timeoutId);
+    }, [notice, error]);
+
+    const eventList = favoritesOnly
+        ? [...events, ...favoriteEvents.filter(saved => !events.some(event => String(event.id) === String(saved.id)))]
+        : events;
+
+    const visibleEvents = useMemo(() => eventList.filter(event => {
+        const searchableText = `${event.name} ${event.venue} ${event.eventCode}`.toLowerCase();
+        const matchesText = searchableText.includes(query.toLowerCase());
+        const matchesCategory = category === 'ALL' || event.category === category;
+        const price = Number(event.ticketPrice);
+        const eventDay = event.eventDate?.slice(0, 10);
+
+        const isFavorite = favoriteIds.some(id => String(id) === String(event.id));
+
+        return matchesText && matchesCategory && (!favoritesOnly || isFavorite)
+            && (!minPrice || price >= Number(minPrice))
+            && (!maxPrice || price <= Number(maxPrice))
+            && (!fromDate || eventDay >= fromDate)
+            && (!toDate || eventDay <= toDate);
+    }), [eventList, query, category, minPrice, maxPrice, fromDate, toDate, favoriteIds, favoritesOnly]);
+
+    async function authenticate(values, mode) {
+        setBusy(true);
+        setError('');
+        try {
+            if (mode === 'register') {
+                await request('/auth/register', {
+                    method: 'POST',
+                    body: JSON.stringify({ username: values.username, email: values.email, password: values.password }),
+                });
+            }
+
+            const result = await request('/auth/login', {
+                method: 'POST',
+                body: JSON.stringify({ email: values.email, password: values.password }),
+            });
+
+            setToken(result.token);
+            setUser(result);
+            setFavoriteIds(readStoredFavorites(result));
+            setFavoriteEvents([]);
+            setFavoritesOnly(false);
+            localStorage.setItem('gather-token', result.token);
+            localStorage.setItem('gather-user', JSON.stringify(result));
+            setModal(null);
+            setNotice(mode === 'register' ? 'Your account is ready. Welcome to Gather!' : `Welcome back, ${result.username}.`);
+        } catch (requestError) {
+            setError(requestError.message);
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    function logout() {
+        localStorage.removeItem('gather-token');
+        localStorage.removeItem('gather-user');
+        setToken(null);
+        setUser(null);
+        setFavoriteIds(readStoredFavorites(null));
+        setFavoriteEvents([]);
+        setFavoritesOnly(false);
+        setBookings([]);
+        setPage('discover');
+        setNotice('You have signed out.');
+    }
+
+    async function book(event, tickets) {
+        if (!token) {
+            setModal({ type: 'auth', mode: 'login' });
+            return;
+        }
+        setBusy(true);
+        try {
+            await request(`/events/${event.id}/book`, {
+                method: 'POST', token, body: JSON.stringify({ tickets }),
+            });
+            setModal(null);
+            setNotice(`${tickets} ${tickets === 1 ? 'ticket' : 'tickets'} secured. See you there!`);
+            await loadEvents();
+        } catch (requestError) {
+            setError(requestError.message);
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    async function cancelBooking(booking) {
+        setBusy(true);
+        try {
+            await request(`/bookings/${booking.id}/cancel`, { method: 'POST', token });
+            setNotice('Booking cancelled and seats returned.');
+            await Promise.all([loadBookings(), loadEvents()]);
+        } catch (requestError) {
+            setError(requestError.message);
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    async function adminAction(path, method, body, successMessage) {
+        setBusy(true);
+        try {
+            await request(path, { method, token, body: body ? JSON.stringify(body) : undefined });
+            setModal(null);
+            setNotice(successMessage);
+            await loadEvents();
+        } catch (requestError) {
+            setError(requestError.message);
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    function handleEventAdminAction(action, event) {
+        if (action === 'edit') setModal({ type: 'event', event });
+        if (action === 'seats') setModal({ type: 'seats', event });
+        if (action === 'delete') {
+            adminAction(`/events/${event.id}`, 'DELETE', null, 'Event deleted.');
+        }
+    }
+
+    function resetSearch() {
+        setCategory(categories[0]);
+        setQuery('');
+        setMinPrice('');
+        setMaxPrice('');
+        setFromDate('');
+        setToDate('');
+        setFavoritesOnly(false);
+    }
+
+    function toggleFavorite(event) {
+        const alreadySaved = favoriteIds.some(id => String(id) === String(event.id));
+        const nextFavorites = alreadySaved
+            ? favoriteIds.filter(id => String(id) !== String(event.id))
+            : [...favoriteIds, event.id];
+        localStorage.setItem(favoritesStorageKey(user), JSON.stringify(nextFavorites));
+        setFavoriteIds(nextFavorites);
+        setNotice(alreadySaved ? 'Removed from your saved events.' : 'Added to your saved events.');
+    }
+
+    const isAdmin = user?.role === 'ROLE_ADMIN';
+    const openLogin = () => setModal({ type: 'auth', mode: 'login' });
+    const openRegister = () => setModal({ type: 'auth', mode: 'register' });
+    const openMyTickets = () => token ? setPage('bookings') : openLogin();
+
+    return (
+        <div className="app-shell">
+            <Header
+                page={page}
+                setPage={setPage}
+                user={user}
+                isAdmin={isAdmin}
+                onCreateEvent={() => setModal({ type: 'event' })}
+                onLogin={openLogin}
+                onRegister={openRegister}
+                onLogout={logout}
+                onMyTickets={openMyTickets}
+            />
+
+            {page === 'discover' ? <>
+                <Hero />
+                <EventsSection
+                    events={visibleEvents}
+                    isAdmin={isAdmin}
+                    token={token}
+                    favoriteIds={favoriteIds}
+                    onToggleFavorite={toggleFavorite}
+                    favoritesOnly={favoritesOnly}
+                    setFavoritesOnly={setFavoritesOnly}
+                    onBook={event => setModal({ type: 'book', event })}
+                    onAdmin={handleEventAdminAction}
+                    error={error}
+                    onClearError={() => setError('')}
+                    onResetSearch={resetSearch}
+                    onLogin={openLogin}
+                    filtersState={{
+                        category, setCategory, query, setQuery, filters, setFilters,
+                        minPrice, setMinPrice, maxPrice, setMaxPrice,
+                        fromDate, setFromDate, toDate, setToDate,
+                    }}
+                />
+            </> : <BookingsPage
+                bookings={bookings}
+                events={events}
+                onCancel={cancelBooking}
+                busy={busy}
+                onDiscover={() => setPage('discover')}
+            />}
+
+            <Footer onHome={() => setPage('discover')} />
+            <Toast notice={notice} error={error} onDismiss={() => { setNotice(''); setError(''); }} />
+
+            {modal && <Modal onClose={() => setModal(null)}>
+                <div className="modal-content">
+                    {modal.type === 'auth' && <AuthForm
+                        mode={modal.mode}
+                        setMode={mode => setModal({ ...modal, mode })}
+                        onSubmit={authenticate}
+                        busy={busy}
+                    />}
+                    {modal.type === 'book' && <BookingForm
+                        event={modal.event}
+                        onSubmit={tickets => book(modal.event, tickets)}
+                        busy={busy}
+                        onClose={() => setModal(null)}
+                    />}
+                    {modal.type === 'event' && <EventForm
+                        event={modal.event}
+                        onSubmit={data => adminAction(
+                            modal.event ? `/events/${modal.event.id}` : '/events',
+                            modal.event ? 'PUT' : 'POST',
+                            data,
+                            modal.event ? 'Event updated.' : 'Event created.',
+                        )}
+                        busy={busy}
+                    />}
+                    {modal.type === 'seats' && <SeatsForm
+                        event={modal.event}
+                        onSubmit={seats => adminAction(`/events/${modal.event.id}/add-seats`, 'POST', { seats }, 'More seats added.')}
+                        busy={busy}
+                    />}
+                </div>
+            </Modal>}
+        </div>
+    );
+}
