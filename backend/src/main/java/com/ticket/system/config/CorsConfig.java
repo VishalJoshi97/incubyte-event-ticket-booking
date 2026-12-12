@@ -18,7 +18,7 @@ public class CorsConfig {
         CorsConfiguration config = new CorsConfiguration();
 
         config.setAllowedOrigins(List.of(
-                "http://localhost:5173"
+                "https://incubyte-event-ticket-booking-iota.vercel.app"
         ));
 
         config.setAllowedMethods(List.of(
