@@ -40,17 +40,25 @@ Vite writes the bundle to `frontend/dist/`.
 - Booking quantity selection and booking confirmation.
 - My Tickets views for upcoming, completed, and cancelled bookings, with permitted cancellation.
 - Admin event creation, editing, deletion, and seat management.
-- Per-user saved events in browser storage.
+- Per-user saved events and filter preferences stored in browser storage.
 - Persistent light/dark theme toggle on desktop and mobile.
 
 The frontend does not supply mock event data. A signed-in user needs a working backend connection to load events and bookings. Admin actions are additionally authorized by the backend; hiding controls in the UI is not the security boundary.
 
-## Screenshot placeholders
+## Screenshots
 
-<!-- Screenshot placeholder: add screenshots to ../screenshots/ or a frontend asset folder and replace these notes with image links. -->
+![VYBE home page](screenshots/home_page.png)
 
-- Discover and filters: `screenshots/discover.png`
-- Free events: `screenshots/free-events.png`
-- Booking modal: `screenshots/booking.png`
-- My Tickets: `screenshots/my-tickets.png`
-- Mobile navigation: `screenshots/mobile.png`
+![VYBE home page in dark theme](screenshots/home_page-dark.png)
+
+![VYBE event filters](screenshots/filters.png)
+
+![VYBE login](screenshots/login.png)
+
+![VYBE create account](screenshots/create_account.png)
+
+![VYBE admin create event](screenshots/create_event.png)
+
+![VYBE booking flow](screenshots/book_ticket.png)
+
+![VYBE My Tickets page](screenshots/my_tickets.png)

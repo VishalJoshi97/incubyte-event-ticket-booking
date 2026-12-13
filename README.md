@@ -8,7 +8,7 @@ VYBE is a full-stack event discovery and ticket booking application built for th
 - Discover upcoming concerts, conferences, sports, and theatre events.
 - Search and filter events by name, venue, category, date, and ticket price.
 - Browse free events and book tickets, including zero-cost tickets.
-- Save events per signed-in user in the browser.
+- Save events and discovery filters per signed-in account in this browser.
 - Manage bookings, review booking details, and cancel eligible bookings.
 - Admin event creation, editing, deletion, and seat additions.
 - Responsive light and dark themes.
@@ -118,12 +118,37 @@ Run the backend test suite from `backend/` with `./mvnw test`. Build the fronten
 
 ## Screenshots
 
-<!-- Screenshot placeholder: add screenshots to screenshots/ and replace these notes with Markdown image links. -->
+### Home page
 
-- Discover page: `screenshots/discover.png`
-- My tickets: `screenshots/my-tickets.png`
-- Admin event form: `screenshots/admin-event-form.png`
-- Mobile layout: `screenshots/mobile.png`
+![VYBE home page](screenshots/home_page.png)
+
+### Home page — dark theme
+
+![VYBE home page in dark theme](screenshots/home_page-dark.png)
+
+### Event filters
+
+![VYBE event filters](screenshots/filters.png)
+
+### Login
+
+![VYBE login](screenshots/login.png)
+
+### Create account
+
+![VYBE create account](screenshots/create_account.png)
+
+### Create event
+
+![VYBE admin create event](screenshots/create_event.png)
+
+### Book tickets
+
+![VYBE booking flow](screenshots/book_ticket.png)
+
+### My tickets
+
+![VYBE My Tickets page](screenshots/my_tickets.png)
 
 ## My AI Usage
 
