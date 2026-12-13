@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
 @Component
-@org.springframework.context.annotation.Profile("dev")
+@org.springframework.context.annotation.Profile({"dev","default"})
 @RequiredArgsConstructor
 public class DataInitializer implements CommandLineRunner {
 
