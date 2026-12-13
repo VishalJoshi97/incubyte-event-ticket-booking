@@ -130,6 +130,10 @@ Run the backend test suite from `backend/` with `./mvnw test`. Build the fronten
 
 ![VYBE event filters](screenshots/filters.png)
 
+### Free events
+
+![VYBE free events](screenshots/free_events.png)
+
 ### Login
 
 ![VYBE login](screenshots/login.png)
