@@ -6,6 +6,8 @@ export default function EventsSection({ events, isAdmin, onBook, onAdmin, error,
     const { category, setCategory, query, setQuery, filters, setFilters, minPrice, setMinPrice,
         maxPrice, setMaxPrice, fromDate, setFromDate, toDate, setToDate } = filtersState;
     const hasActiveFilters = category !== 'ALL' || Boolean(query || minPrice || maxPrice || fromDate || toDate);
+    const freeEvents = events.filter(event => Number(event.ticketPrice) === 0);
+    const paidEvents = events.filter(event => Number(event.ticketPrice) !== 0);
 
     return <main id="events" className="events-section">
         <div className="section-heading">
@@ -33,10 +35,22 @@ export default function EventsSection({ events, isAdmin, onBook, onAdmin, error,
             <button className="clear-filters" onClick={onResetSearch}>Clear filters</button>
         </div>}
         {error && <div className="inline-error"><span>{error}</span><button aria-label="Dismiss error" onClick={onClearError}><X size={16}/></button></div>}
-        {events.length ? <div className="event-grid">{events.map((event, index) => <EventCard key={event.id} event={event} index={index}
-            isAdmin={isAdmin} isFavorite={favoriteIds.some(id => String(id) === String(event.id))}
-            onToggleFavorite={() => onToggleFavorite(event)} onBook={() => onBook(event)} onAdmin={action => onAdmin(action, event)}/>)}</div>
-            : <div className="empty-state"><div className="empty-icon"><Compass size={26}/></div>
+        {freeEvents.length > 0 && <section className="free-events-section" aria-labelledby="free-events-heading">
+            <div className="free-events-heading"><div><span className="section-kicker">NO TICKET FEE</span>
+                <h3 id="free-events-heading">Free events</h3><p>Good plans, at no cost.</p></div>
+                <span className="free-events-count">{freeEvents.length.toString().padStart(2, '0')} FREE</span>
+            </div>
+            <div className="event-grid">{freeEvents.map((event, index) => <EventCard key={event.id} event={event} index={index}
+                isAdmin={isAdmin} isFavorite={favoriteIds.some(id => String(id) === String(event.id))}
+                onToggleFavorite={() => onToggleFavorite(event)} onBook={() => onBook(event)} onAdmin={action => onAdmin(action, event)}/>)}</div>
+        </section>}
+        {paidEvents.length > 0 && <>
+            {freeEvents.length > 0 && <div className="more-events-heading"><span className="section-kicker">MORE TO EXPLORE</span></div>}
+            <div className="event-grid">{paidEvents.map((event, index) => <EventCard key={event.id} event={event} index={index}
+                isAdmin={isAdmin} isFavorite={favoriteIds.some(id => String(id) === String(event.id))}
+                onToggleFavorite={() => onToggleFavorite(event)} onBook={() => onBook(event)} onAdmin={action => onAdmin(action, event)}/>)}</div>
+        </>}
+        {events.length === 0 && <div className="empty-state"><div className="empty-icon"><Compass size={26}/></div>
                 <h3>{!token ? 'Sign in to see what’s happening.' : favoritesOnly ? favoriteIds.length ? 'No saved events match these filters.' : 'No saved events yet.' : hasActiveFilters ? 'No events match these filters.' : 'No upcoming events right now.'}</h3>
                 <p>{!token ? 'Your next great night is just a sign in away.' : favoritesOnly && favoriteIds.length === 0 ? 'Tap the heart on an event to save it here.' : 'Adjust your search or clear the filters to see more events.'}</p>
                 {token && hasActiveFilters && <button onClick={onResetSearch}>Clear filters <ArrowRight size={15}/></button>}
