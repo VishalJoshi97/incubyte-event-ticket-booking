@@ -76,8 +76,3 @@ Login returns a JWT. Send it as `Authorization: Bearer <token>` to protected end
 ./mvnw test
 ```
 
-## Screenshot placeholder
-
-<!-- Screenshot placeholder: add an API or database setup screenshot here if useful. -->
-
-`screenshots/backend-api.png`
