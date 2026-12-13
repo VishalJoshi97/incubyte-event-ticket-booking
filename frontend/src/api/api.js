@@ -14,9 +14,15 @@ export async function request(path, { token, ...options } = {}) {
         let message = 'Something went wrong. Please try again.';
         try {
             const data = await response.json();
-            message = data.message || data.error || (typeof data === 'string' ? data : message);
+            const eventDateError = Array.isArray(data.details)
+                ? data.details.find(detail => /^eventDate:/i.test(detail))
+                : null;
+            message = eventDateError?.replace(/^eventDate:\s*/i, '')
+                || data.message || data.error || (typeof data === 'string' ? data : message);
         } catch { /* The response may be empty. */ }
-        throw new Error(message);
+        const error = new Error(message);
+        error.status = response.status;
+        throw error;
     }
 
     if (response.status === 204) return null;
