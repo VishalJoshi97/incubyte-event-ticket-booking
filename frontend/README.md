@@ -14,7 +14,7 @@ To configure the API URL, copy `.env.example` to `.env.local`, edit `VITE_API_UR
 
 - Register and sign in with token-based authentication.
 - Browse upcoming events and filter by name, venue, category, date, and price.
-- Save favorite events in this browser and filter the lineup to saved events.
+- Keep saved events and filter preferences separate per signed-in user in this browser.
 - Book tickets and review or cancel bookings while the event is still upcoming.
 - Admin event creation, editing, deletion, and seat additions.
 
