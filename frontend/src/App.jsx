@@ -53,6 +53,13 @@ function readStoredFavorites(user) {
 }
 
 export default function App() {
+    const [theme, setTheme] = useState(() => {
+        try {
+            return localStorage.getItem('vybe-theme') === 'light' ? 'light' : 'dark';
+        } catch {
+            return 'dark';
+        }
+    });
     const [user, setUser] = useState(readStoredUser);
     const [token, setToken] = useState(() => localStorage.getItem('gather-token'));
     const [events, setEvents] = useState([]);
@@ -74,6 +81,16 @@ export default function App() {
     const [favoriteIds, setFavoriteIds] = useState(() => readStoredFavorites(user));
     const [favoritesOnly, setFavoritesOnly] = useState(false);
     const bookingInFlight = useRef(false);
+
+    useEffect(() => {
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+        try {
+            localStorage.setItem('vybe-theme', theme);
+        } catch {
+            // Keep theme switching available if browser storage is disabled.
+        }
+    }, [theme]);
 
     const loadEvents = useCallback(async () => {
         if (!token) {
@@ -184,7 +201,8 @@ export default function App() {
             setModal(null);
             setNotice(mode === 'register' ? 'Your account is ready. Welcome to VYBE!' : `Welcome back, ${result.username}.`);
         } catch (requestError) {
-            setError(requestError.message);
+            const invalidLogin = mode === 'login' && [401, 500].includes(requestError.status);
+            setError(invalidLogin ? 'Enter valid password.' : requestError.message);
         } finally {
             setBusy(false);
         }
@@ -302,6 +320,8 @@ export default function App() {
     return (
         <div className="app-shell">
             <Header
+                theme={theme}
+                onToggleTheme={() => setTheme(current => current === 'dark' ? 'light' : 'dark')}
                 page={page}
                 setPage={setPage}
                 user={user}
@@ -353,6 +373,7 @@ export default function App() {
                         setMode={mode => setModal({ ...modal, mode })}
                         onSubmit={authenticate}
                         busy={busy}
+                        error={error}
                     />}
                     {modal.type === 'book' && <BookingForm
                         event={modal.event}
