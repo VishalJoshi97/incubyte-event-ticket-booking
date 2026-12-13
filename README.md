@@ -156,6 +156,6 @@ Run the backend test suite from `backend/` with `./mvnw test`. Build the fronten
 
 ## My AI Usage
 
-OpenAI Codex was used as an AI coding assistant during implementation. It helped inspect the existing code, iterate on the React interface, diagnose frontend and backend error handling, add client and server validation, and prepare documentation. Changes were checked with frontend production builds, backend compilation, and browser inspection for selected UI behavior. AI suggestions were reviewed against the existing API and business rules; the developer remains responsible for reviewing and explaining the submitted code.
+ChatGPT and Codex were used as AI coding assistants during development. They helped review the existing code, refine the React interface, investigate frontend and backend error handling, add validation, and prepare documentation. I reviewed the suggestions against the existing API and business rules.
 
-AI assistance accelerated implementation and debugging, especially when working across the React and Spring Boot layers. Browser and build checks were still necessary to catch mismatches between source code and the running application.
+I verified the changes with frontend production builds, backend compilation, and browser checks for selected behaviors. AI assistance helped me move faster, but I remain responsible for understanding and maintaining the code.
