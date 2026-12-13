@@ -6,6 +6,7 @@ import com.ticket.system.dto.auth.request.RegisterRequest;
 import com.ticket.system.dto.auth.response.JwtResponse;
 import com.ticket.system.enums.Role;
 import com.ticket.system.exception.user.EmailAlreadyExistsException;
+import com.ticket.system.exception.user.InvalidCredentialsException;
 import com.ticket.system.exception.user.UsernameAlreadyExistsException;
 import com.ticket.system.model.User;
 import com.ticket.system.repository.UserRepository;
@@ -16,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -57,13 +59,17 @@ public class AuthService {
 
         String identifier = request.getEmail().trim();
 
-        Authentication authentication =
-                authenticationManager.authenticate(
+        Authentication authentication;
+        try {
+            authentication = authenticationManager.authenticate(
                         new UsernamePasswordAuthenticationToken(
                                 identifier,
                                 request.getPassword()
                         )
                 );
+        } catch (AuthenticationException exception) {
+            throw new InvalidCredentialsException();
+        }
 
         CustomUserDetails principal =
                 (CustomUserDetails) authentication.getPrincipal();

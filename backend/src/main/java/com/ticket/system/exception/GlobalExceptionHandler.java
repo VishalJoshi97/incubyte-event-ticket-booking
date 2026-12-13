@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import com.ticket.system.exception.common.InvalidOperationException;
 import com.ticket.system.exception.common.ForbiddenOperationException;
+import com.ticket.system.exception.user.InvalidCredentialsException;
 import org.springframework.dao.DataIntegrityViolationException;
 
 import java.util.List;
@@ -30,6 +31,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ForbiddenOperationException.class)
     public ResponseEntity<ErrorResponse> handleForbidden(ForbiddenOperationException ex, HttpServletRequest request) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ErrorResponse.simple(403, "Forbidden", ex.getMessage(), request.getRequestURI()));
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidCredentials(InvalidCredentialsException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(ErrorResponse.simple(401, "Unauthorized", ex.getMessage(), request.getRequestURI()));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
