@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowRight, Eye, EyeOff } from 'lucide-react';
 
 export default function AuthForm({
-    mode, setMode, onSubmit, busy
+    mode, setMode, onSubmit, busy, error
 }) {
     const register = mode === 'register';
     const [showPassword, setShowPassword] = useState(false);
@@ -24,6 +24,7 @@ export default function AuthForm({
                     disabled={busy}>{busy ? (register ? 'Creating your account…' : 'Signing you in…') : register ? 'Create my account' : 'Log in'} <ArrowRight
                 size={16}/></button>
         </form>
+        {error && <p className="auth-error" role="alert">{error}</p>}
         <div className="auth-switch">{register ? 'Already part of the crew?' : 'New around here?'}
             <button
                 onClick={() => setMode(register ? 'login' : 'register')}>{register ? 'Log in' : 'Create an account'}</button>

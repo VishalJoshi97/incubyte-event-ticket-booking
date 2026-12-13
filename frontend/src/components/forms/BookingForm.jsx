@@ -9,6 +9,7 @@ export default function BookingForm({ event, onSubmit, busy, onClose, success = 
     const validQuantity = Number.isInteger(tickets) && tickets >= 1 && tickets <= seats;
     const unitPrice = Number(event.ticketPrice);
     const total = unitPrice * tickets;
+    const isFree = unitPrice === 0;
     const directionsUrl = mapsDirectionsUrl(event.venue);
     const calendarUrl = googleCalendarUrl(event);
 
@@ -35,7 +36,7 @@ export default function BookingForm({ event, onSubmit, busy, onClose, success = 
             <div>{calendarUrl
                 ? <a className="calendar-link booking-calendar-date" href={calendarUrl} target="_blank" rel="noopener noreferrer" title="Add to Google Calendar" aria-label={`Add ${event.name} to Google Calendar`}><CalendarPlus size={13}/><span>{date.weekday} · {date.month} {date.day} · {date.time}</span></a>
                 : <span>{date.weekday} · {date.month} {date.day} · {date.time}</span>}<b>{event.name}</b><a className="venue-link" href={directionsUrl} target="_blank" rel="noopener noreferrer" aria-label={`Get directions to ${event.venue} in Google Maps`}><MapPin size={13}/>{event.venue}</a></div>
-            <strong>{money(unitPrice)}<small> / ticket</small></strong>
+            <strong>{isFree ? 'Free' : money(unitPrice)}<small> / ticket</small></strong>
         </div>
         <div className="booking-availability"><span className="availability-dot" aria-hidden="true"/>{seats} {seats === 1 ? 'seat' : 'seats'} available</div>
         <div className="ticket-picker">
@@ -46,7 +47,7 @@ export default function BookingForm({ event, onSubmit, busy, onClose, success = 
                 <button type="button" aria-label="Add one ticket" disabled={tickets >= seats || busy} onClick={() => setTickets(value => value + 1)}><Plus size={15}/></button>
             </div>
         </div>
-        <div className="booking-summary" aria-live="polite"><span>{tickets} × {money(unitPrice)} per ticket</span><b>{money(total)}</b></div>
+        <div className="booking-summary" aria-live="polite"><span>{tickets} × {isFree ? 'Free' : `${money(unitPrice)} per ticket`}</span><b>{isFree ? 'Free' : money(total)}</b></div>
         <button disabled={busy || !validQuantity} className="form-submit" onClick={() => onSubmit(tickets)}>
             {busy ? 'Reserving tickets…' : 'Confirm booking'} <ArrowRight size={16}/>
         </button>
