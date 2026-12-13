@@ -52,6 +52,7 @@ function readStoredFavorites(user) {
     }
 }
 
+//make default as dark
 export default function App() {
     const [theme, setTheme] = useState(() => {
         try {
