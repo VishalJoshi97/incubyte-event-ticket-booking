@@ -15,7 +15,7 @@ export default function Hero() {
             <button className="hero-cta" onClick={explore}>Explore events <ArrowDownRight size={17}/></button>
         </div>
         <aside className="hero-index" aria-label="What you can discover">
-            <div className="hero-index-heading"><span>THE VYBE GUIDE</span><ArrowUpRight size={17}/></div>
+            <div className="hero-index-heading"><span>THE GEISTMANCH GUIDE</span><ArrowUpRight size={17}/></div>
             <ol>{categories.map((label, index) => <li key={label}><span>0{index + 1}</span><b>{label}</b></li>)}</ol>
             <p>One good plan can change the whole week.</p>
         </aside>

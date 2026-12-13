@@ -1,4 +1,4 @@
-# VYBE frontend
+# GeistManch frontend
 
 React single page app for the Event Ticket Booking System. It uses Vite, Tailwind CSS, and the Spring Boot API in `../backend`.
 

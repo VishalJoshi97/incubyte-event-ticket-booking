@@ -246,7 +246,7 @@ export default function App() {
             localStorage.setItem('gather-token', result.token);
             localStorage.setItem('gather-user', JSON.stringify(result));
             setModal(null);
-            setNotice(mode === 'register' ? 'Your account is ready. Welcome to VYBE!' : `Welcome back, ${result.username}.`);
+            setNotice(mode === 'register' ? 'Your account is ready. Welcome to GeistManch!' : `Welcome back, ${result.username}.`);
         } catch (requestError) {
             const invalidLogin = mode === 'login' && [401, 500].includes(requestError.status);
             setError(invalidLogin ? 'Enter valid password.' : requestError.message);

@@ -11,7 +11,7 @@ export default function Header({ theme, onToggleTheme, page, setPage, user, isAd
     return <header className="topbar">
         <a className="brand" href="#home" onClick={event => { event.preventDefault(); closeMenu(); setPage('discover'); }}>
             <span className="brand-mark"><Ticket size={16} strokeWidth={1.9}/></span>
-            <span>VYBE<span className="brand-period">.</span></span>
+            <span>GeistManch<span className="brand-period">.</span></span>
         </a>
         <nav className="main-nav" aria-label="Main navigation">
             <button className={page === 'discover' ? 'nav-link active' : 'nav-link'} aria-current={page === 'discover' ? 'page' : undefined}

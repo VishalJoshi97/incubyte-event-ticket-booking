@@ -32,7 +32,7 @@ export default function BookingsPage({ bookings, events, onCancel, busy, onDisco
     };
 
     return <main className="bookings-page">
-        <div className="section-kicker">YOUR VYBE ACCOUNT</div>
+        <div className="section-kicker">YOUR GEISTMANCH ACCOUNT</div>
         <div className="bookings-title-row">
             <div><h1>My tickets<span className="title-period">.</span></h1><p>Every plan, ticket and change in one place.</p></div>
             <div className="booking-ticket-count"><TicketCheck size={20}/><b>{upcoming.length.toString().padStart(2, '0')}</b><span>UPCOMING<br/>PLANS</span></div>

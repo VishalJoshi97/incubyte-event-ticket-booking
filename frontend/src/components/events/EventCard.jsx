@@ -16,7 +16,7 @@ export default function EventCard({ event, index, isAdmin, isFavorite, onToggleF
 
     return <article className={`event-card poster-${event.category?.toLowerCase() || 'concert'}`} style={{ '--card-order': index }}>
         <div className="event-poster">
-            <div className="poster-topline"><span>VYBE / {event.eventCode}</span>{calendarUrl
+            <div className="poster-topline"><span>GEISTMANCH / {event.eventCode}</span>{calendarUrl
                 ? <a className="calendar-link poster-date" href={calendarUrl} target="_blank" rel="noopener noreferrer" title="Add to Google Calendar" aria-label={`Add ${event.name} to Google Calendar`}><CalendarPlus size={12}/>{date.month} {date.day}</a>
                 : <span>{date.month} {date.day}</span>}</div>
             <span className="poster-category">{categoryLabel}</span>
