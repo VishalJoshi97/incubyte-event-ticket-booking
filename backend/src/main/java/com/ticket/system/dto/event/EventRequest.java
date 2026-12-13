@@ -16,9 +16,9 @@ public class EventRequest {
 
     @NotNull private EventCategory category;
 
-    @NotNull @Future private LocalDateTime eventDate;
+    @NotNull @Future(message = "Can't enter past dates and times.") private LocalDateTime eventDate;
 
-    @NotNull @DecimalMin(value = "0.01") private BigDecimal ticketPrice;
+    @NotNull @DecimalMin(value = "0.00") private BigDecimal ticketPrice;
 
     @NotNull @Min(1) private Integer totalSeats;
 }
