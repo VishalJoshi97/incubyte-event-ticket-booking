@@ -12,6 +12,7 @@ export default function EventCard({ event, index, isAdmin, isFavorite, onToggleF
     const availability = soldOut ? 'No seats left' : `${event.availableSeats} available`;
     const directionsUrl = mapsDirectionsUrl(event.venue);
     const calendarUrl = googleCalendarUrl(event);
+    const isFree = Number(event.ticketPrice) === 0;
 
     return <article className={`event-card poster-${event.category?.toLowerCase() || 'concert'}`} style={{ '--card-order': index }}>
         <div className="event-poster">
@@ -34,7 +35,7 @@ export default function EventCard({ event, index, isAdmin, isFavorite, onToggleF
             <div className="event-details"><a className="venue-link" href={directionsUrl} target="_blank" rel="noopener noreferrer" aria-label={`Get directions to ${event.venue} in Google Maps`}><MapPin size={14}/>{event.venue}</a>
                 <span className={`availability ${soldOut ? 'unavailable' : ''}`}><i aria-hidden="true"/>{availability}</span></div>
             <div className="card-footer">
-                <div className="price"><b>{money(event.ticketPrice)}</b><span>/ person</span></div>
+                <div className={isFree ? 'price price-free' : 'price'}><b>{isFree ? 'Free' : money(event.ticketPrice)}</b><span>{isFree ? 'No fee' : '/ person'}</span></div>
                 <button className={unavailable ? 'book-button disabled' : 'book-button'} disabled={unavailable}
                     onClick={onBook}>{soldOut ? 'Sold out' : started ? 'Started' : <>Book tickets <ArrowRight size={15}/></>}</button>
             </div>
