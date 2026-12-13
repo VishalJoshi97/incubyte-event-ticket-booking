@@ -53,6 +53,8 @@ The frontend does not supply mock event data. A signed-in user needs a working b
 
 ![VYBE event filters](screenshots/filters.png)
 
+![VYBE free events](screenshots/free_events.png)
+
 ![VYBE login](screenshots/login.png)
 
 ![VYBE create account](screenshots/create_account.png)
