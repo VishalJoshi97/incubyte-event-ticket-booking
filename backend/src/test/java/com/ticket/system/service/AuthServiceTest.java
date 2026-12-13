@@ -6,6 +6,7 @@ import com.ticket.system.dto.auth.request.RegisterRequest;
 import com.ticket.system.dto.auth.response.JwtResponse;
 import com.ticket.system.enums.Role;
 import com.ticket.system.exception.user.EmailAlreadyExistsException;
+import com.ticket.system.exception.user.InvalidCredentialsException;
 import com.ticket.system.exception.user.UsernameAlreadyExistsException;
 import com.ticket.system.model.User;
 import com.ticket.system.repository.UserRepository;
@@ -220,10 +221,11 @@ class AuthServiceTest {
                 new BadCredentialsException("Invalid credentials")
         );
 
-        assertThrows(
-                BadCredentialsException.class,
+        InvalidCredentialsException exception = assertThrows(
+                InvalidCredentialsException.class,
                 () -> authService.login(loginRequest)
         );
+        assertThat(exception).hasMessage("Enter valid password.");
 
         verify(jwtUtil, never()).generateToken(any());
     }
