@@ -1845,6 +1845,15 @@ input:focus-visible, select:focus-visible {
     gap: 10px;
 }
 
+.ticket-fields {
+    align-items: start;
+}
+
+.ticket-fields > label {
+    align-content: start;
+    min-width: 0;
+}
+
 .password-field {
     position: relative;
     display: flex;

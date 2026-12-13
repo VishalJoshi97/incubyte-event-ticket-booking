@@ -65,9 +65,9 @@ export default function EventForm({ event, onSubmit, busy }) {
                     {eventDateError && <span className="field-error" role="alert">{eventDateError}</span>}</label>
             </div>
             <div className="admin-form-section"><span className="admin-form-heading"><Ticket size={13}/> TICKETS</span>
-                <div className="form-two">
-                    <label>Ticket price <span className="required-mark">*</span><span className="admin-input-prefix">₹<input name="ticketPrice" type="number" min="0" step="0.01" required defaultValue={initial.ticketPrice} placeholder="0.00" inputMode="decimal"/></span><span className="field-help">Enter 0 for a free event.</span></label>
-                    <label>Total seats <span className="required-mark">*</span><input name="totalSeats" type="number" min="1" step="1" required defaultValue={initial.totalSeats} placeholder="e.g. 120" inputMode="numeric"/></label>
+                <div className="form-two ticket-fields">
+                    <label><span className="field-label">Ticket price <span className="required-mark">*</span></span><span className="admin-input-prefix">₹<input name="ticketPrice" type="number" min="0" step="0.01" required defaultValue={initial.ticketPrice} placeholder="0.00" inputMode="decimal"/></span><span className="field-help">Enter 0 for a free event.</span></label>
+                    <label><span className="field-label">Total seats <span className="required-mark">*</span></span><input name="totalSeats" type="number" min="1" step="1" required defaultValue={initial.totalSeats} placeholder="e.g. 120" inputMode="numeric"/></label>
                 </div>
             </div>
             <button className="form-submit admin-submit" disabled={busy}>{busy ? 'Saving event…' : event ? 'Save changes' : 'Create event'} <ArrowRight size={16}/></button>
