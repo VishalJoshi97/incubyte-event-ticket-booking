@@ -32,12 +32,40 @@ function favoritesStorageKey(user) {
     return `gather-favorites:${identity}`;
 }
 
+function eventFiltersStorageKey(user) {
+    const identity = user?.id != null
+        ? `user-${user.id}`
+        : user?.email
+            ? `email-${user.email.trim().toLowerCase()}`
+            : 'guest';
+    return `vybe-event-filters:${identity}`;
+}
+
+function readStoredFilters(user) {
+    const defaults = {
+        category: categories[0], query: '', minPrice: '', maxPrice: '',
+        fromDate: '', toDate: '', favoritesOnly: false,
+    };
+    try {
+        const stored = JSON.parse(localStorage.getItem(eventFiltersStorageKey(user)) || '{}');
+        return {
+            category: categories.includes(stored.category) ? stored.category : defaults.category,
+            query: typeof stored.query === 'string' ? stored.query : defaults.query,
+            minPrice: typeof stored.minPrice === 'string' ? stored.minPrice : defaults.minPrice,
+            maxPrice: typeof stored.maxPrice === 'string' ? stored.maxPrice : defaults.maxPrice,
+            fromDate: typeof stored.fromDate === 'string' ? stored.fromDate : defaults.fromDate,
+            toDate: typeof stored.toDate === 'string' ? stored.toDate : defaults.toDate,
+            favoritesOnly: stored.favoritesOnly === true,
+        };
+    } catch {
+        return defaults;
+    }
+}
+
 function readStoredFavorites(user) {
     try {
         const key = favoritesStorageKey(user);
         let stored = localStorage.getItem(key);
-
-        // Move favorites saved by earlier versions into the current account's scope.
         const legacy = localStorage.getItem('gather-favorites');
         if (stored === null && legacy !== null) {
             stored = legacy;
@@ -63,24 +91,25 @@ export default function App() {
     });
     const [user, setUser] = useState(readStoredUser);
     const [token, setToken] = useState(() => localStorage.getItem('gather-token'));
+    const [initialFilters] = useState(() => readStoredFilters(user));
     const [events, setEvents] = useState([]);
     const [favoriteEvents, setFavoriteEvents] = useState([]);
     const [bookings, setBookings] = useState([]);
     const [bookingEvents, setBookingEvents] = useState([]);
     const [page, setPage] = useState('discover');
-    const [category, setCategory] = useState('ALL');
-    const [query, setQuery] = useState('');
+    const [category, setCategory] = useState(initialFilters.category);
+    const [query, setQuery] = useState(initialFilters.query);
     const [filters, setFilters] = useState(false);
     const [modal, setModal] = useState(null);
     const [notice, setNotice] = useState('');
     const [error, setError] = useState('');
     const [busy, setBusy] = useState(false);
-    const [minPrice, setMinPrice] = useState('');
-    const [maxPrice, setMaxPrice] = useState('');
-    const [fromDate, setFromDate] = useState('');
-    const [toDate, setToDate] = useState('');
+    const [minPrice, setMinPrice] = useState(initialFilters.minPrice);
+    const [maxPrice, setMaxPrice] = useState(initialFilters.maxPrice);
+    const [fromDate, setFromDate] = useState(initialFilters.fromDate);
+    const [toDate, setToDate] = useState(initialFilters.toDate);
     const [favoriteIds, setFavoriteIds] = useState(() => readStoredFavorites(user));
-    const [favoritesOnly, setFavoritesOnly] = useState(false);
+    const [favoritesOnly, setFavoritesOnly] = useState(initialFilters.favoritesOnly);
     const bookingInFlight = useRef(false);
 
     useEffect(() => {
@@ -92,6 +121,16 @@ export default function App() {
             // Keep theme switching available if browser storage is disabled.
         }
     }, [theme]);
+
+    useEffect(() => {
+        try {
+            localStorage.setItem(eventFiltersStorageKey(user), JSON.stringify({
+                category, query, minPrice, maxPrice, fromDate, toDate, favoritesOnly,
+            }));
+        } catch {
+            // Keep filtering available when browser storage is disabled.
+        }
+    }, [user, category, query, minPrice, maxPrice, fromDate, toDate, favoritesOnly]);
 
     const loadEvents = useCallback(async () => {
         if (!token) {
@@ -196,7 +235,14 @@ export default function App() {
             setUser(result);
             setFavoriteIds(readStoredFavorites(result));
             setFavoriteEvents([]);
-            setFavoritesOnly(false);
+            const savedFilters = readStoredFilters(result);
+            setCategory(savedFilters.category);
+            setQuery(savedFilters.query);
+            setMinPrice(savedFilters.minPrice);
+            setMaxPrice(savedFilters.maxPrice);
+            setFromDate(savedFilters.fromDate);
+            setToDate(savedFilters.toDate);
+            setFavoritesOnly(savedFilters.favoritesOnly);
             localStorage.setItem('gather-token', result.token);
             localStorage.setItem('gather-user', JSON.stringify(result));
             setModal(null);
@@ -216,7 +262,14 @@ export default function App() {
         setUser(null);
         setFavoriteIds(readStoredFavorites(null));
         setFavoriteEvents([]);
-        setFavoritesOnly(false);
+        const guestFilters = readStoredFilters(null);
+        setCategory(guestFilters.category);
+        setQuery(guestFilters.query);
+        setMinPrice(guestFilters.minPrice);
+        setMaxPrice(guestFilters.maxPrice);
+        setFromDate(guestFilters.fromDate);
+        setToDate(guestFilters.toDate);
+        setFavoritesOnly(guestFilters.favoritesOnly);
         setBookings([]);
         setBookingEvents([]);
         setPage('discover');
