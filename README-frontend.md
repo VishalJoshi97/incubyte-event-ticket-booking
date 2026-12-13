@@ -1,4 +1,4 @@
-# VYBE Frontend
+# GeistManch Frontend
 
 The frontend is a responsive React SPA built with Vite, Tailwind CSS, and Lucide icons. It consumes the Spring Boot API and keeps event, authentication, and booking data in the existing API flow.
 
@@ -47,20 +47,20 @@ The frontend does not supply mock event data. A signed-in user needs a working b
 
 ## Screenshots
 
-![VYBE home page](screenshots/home_page.png)
+![GeistManch home page](screenshots/home_page.png)
 
-![VYBE home page in dark theme](screenshots/home_page-dark.png)
+![GeistManch home page in dark theme](screenshots/home_page-dark.png)
 
-![VYBE event filters](screenshots/filters.png)
+![GeistManch event filters](screenshots/filters.png)
 
-![VYBE free events](screenshots/free_events.png)
+![GeistManch free events](screenshots/free_events.png)
 
-![VYBE login](screenshots/login.png)
+![GeistManch login](screenshots/login.png)
 
-![VYBE create account](screenshots/create_account.png)
+![GeistManch create account](screenshots/create_account.png)
 
-![VYBE admin create event](screenshots/create_event.png)
+![GeistManch admin create event](screenshots/create_event.png)
 
-![VYBE booking flow](screenshots/book_ticket.png)
+![GeistManch booking flow](screenshots/book_ticket.png)
 
-![VYBE My Tickets page](screenshots/my_tickets.png)
+![GeistManch My Tickets page](screenshots/my_tickets.png)

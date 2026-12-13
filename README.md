@@ -1,6 +1,6 @@
-# VYBE Event Ticket Booking System
+# GeistManch Event Ticket Booking System
 
-VYBE is a full-stack event discovery and ticket booking application built for the Incubyte Event Ticket Booking System assessment. The application pairs a React single-page frontend with a Spring Boot REST API and a MySQL database.
+GeistManch is a full-stack event discovery and ticket booking application built for the Incubyte Event Ticket Booking System assessment. The application pairs a React single-page frontend with a Spring Boot REST API and a MySQL database.
 
 ## Features
 
@@ -120,39 +120,39 @@ Run the backend test suite from `backend/` with `./mvnw test`. Build the fronten
 
 ### Home page
 
-![VYBE home page](screenshots/home_page.png)
+![GeistManch home page](screenshots/home_page.png)
 
 ### Home page — dark theme
 
-![VYBE home page in dark theme](screenshots/home_page-dark.png)
+![GeistManch home page in dark theme](screenshots/home_page-dark.png)
 
 ### Event filters
 
-![VYBE event filters](screenshots/filters.png)
+![GeistManch event filters](screenshots/filters.png)
 
 ### Free events
 
-![VYBE free events](screenshots/free_events.png)
+![GeistManch free events](screenshots/free_events.png)
 
 ### Login
 
-![VYBE login](screenshots/login.png)
+![GeistManch login](screenshots/login.png)
 
 ### Create account
 
-![VYBE create account](screenshots/create_account.png)
+![GeistManch create account](screenshots/create_account.png)
 
 ### Create event
 
-![VYBE admin create event](screenshots/create_event.png)
+![GeistManch admin create event](screenshots/create_event.png)
 
 ### Book tickets
 
-![VYBE booking flow](screenshots/book_ticket.png)
+![GeistManch booking flow](screenshots/book_ticket.png)
 
 ### My tickets
 
-![VYBE My Tickets page](screenshots/my_tickets.png)
+![GeistManch My Tickets page](screenshots/my_tickets.png)
 
 ## My AI Usage
 

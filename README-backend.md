@@ -1,4 +1,4 @@
-# VYBE Backend
+# GeistManch Backend
 
 The backend is a Java 21 / Spring Boot REST API backed by MySQL. It provides authentication, event management, ticket booking, and booking cancellation.
 
