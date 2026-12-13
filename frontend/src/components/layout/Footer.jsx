@@ -6,6 +6,6 @@ export default function Footer({ onHome }) {
             <span className="brand-mark"><Ticket size={16}/></span>VYBE<span className="brand-period">.</span>
         </a>
         <span>Made for the moments that matter.</span>
-        <span>© 2025 VYBE</span>
+        <span>© 2026 VYBE</span>
     </footer>;
 }
